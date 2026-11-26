@@ -23,7 +23,8 @@
 # NOTA
 # non segnala i backup creati dagli strumenti di sistema (*.dpkg-old, *.ucf-dist,
 # passwd-, shadow-, ...) ne' i file spediti dai pacchetti che finiscono con una coda
-# legittima (*.conf.example, *.yaml.skeleton, exim4.conf.template, my.cnf.fallback)
+# legittima (*.conf.example, *.yaml.skeleton, exim4.conf.template, my.cnf.fallback,
+# exim4.conf.localmacros, il file canonico di Debian per le macro locali di exim)
 
 # NOTA
 # per un controllo periodico, creare uno script in /etc/cron.* con la chiamata:
@@ -57,7 +58,7 @@ if [ -n "$1" ]; then
 	    mezzo  = ( n ~ /\.(conf|sh|json|yaml|yml|cnf|list|pem|key|crt|ini|rules|service|sql)\./ )
 
 	    # ... ma se il nome FINISCE con una coda legittima non si tratta di una copia
-	    codaok = ( n ~ /\.(conf|sh|json|yaml|yml|cnf|list|pem|key|crt|ini|rules|service|sql|md|txt|d|example|template|skeleton|fallback|sample|dist|default|in)$/ )
+	    codaok = ( n ~ /\.(conf|sh|json|yaml|yml|cnf|list|pem|key|crt|ini|rules|service|sql|md|txt|d|example|template|skeleton|fallback|sample|dist|default|in|localmacros)$/ )
 
 	    if ( sospetto || ( mezzo && ! codaok ) ) print p
 	}' | sort )
@@ -81,3 +82,4 @@ exit 0
 
 # REVISIONI
 # 2026-08-27 prima stesura
+# 2026-11-26 exim4.conf.localmacros non e' una copia: e' il nome canonico di Debian

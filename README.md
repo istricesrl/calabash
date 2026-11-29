@@ -111,6 +111,46 @@ it exits 1 when it finds something and 0 when it does not, so it can be used fro
 backups created by system tools (`*.dpkg-old`, `*.ucf-dist`, `passwd-`, `shadow-`, ...) and files shipped by packages
 with a legitimate tail (`*.conf.example`, `*.yaml.skeleton`, `exim4.conf.template`, `my.cnf.fallback`) are not reported
 
+### vpn script
+these scripts check that a VPN is really protecting the traffic; like the other checks they need no arguments, and
+when no tunnel is up they just say so and exit 0, so they are harmless when run from `va.sys.check.all.sh`
+
+#### va.vpn.check.sh
+this script runs the five checks of a full tunnel VPN: the tunnel interface exists (`tun*`, `wg*`, `tap*`), the route
+to the internet goes through it, every nameserver in `/etc/resolv.conf` is reached through it (DNS leak), no IPv6
+traffic leaves outside of it, and the public IP the world sees (address, country, provider, from ifconfig.co)
+
+usage:
+
+    va.vpn.check.sh [ripristina]
+
+when run as root it also comments out temporarily the nameservers outside the tunnel, prefixing them with
+`#va.vpn.check# ` (a copy of the file goes to `/var/backups/resolv.conf.va.vpn.check`); `ripristina` removes the
+prefix, and anyway the VPN client or the network manager rewrite the file on the next connection
+
+example:
+
+    sudo va.vpn.check.sh
+    sudo va.vpn.check.sh ripristina
+
+it exits with the number of failed checks, so 0 means everything is fine
+
+#### va.vpn.riseup.canary.check.sh
+this script checks the warrant canary of Riseup (https://riseup.net/canary): it verifies the PGP signature with the
+Riseup key, pinned by fingerprint and fetched once from keys.openpgp.org into a dedicated keyring
+(`~/.cache/va.vpn.riseup.canary`), and checks that it has been renewed for the last deadline (the first of February,
+May, August and November); TOLLERANZA is the number of days of delay accepted after the deadline (default 14)
+
+usage:
+
+    va.vpn.riseup.canary.check.sh [TOLLERANZA]
+
+example:
+
+    va.vpn.riseup.canary.check.sh 7
+
+it exits 0 when the canary is fine, 1 when it is late, 2 when the signature is missing or not valid
+
 ### wget script
 these are script designed to make it easier to use wget in common tasks
 

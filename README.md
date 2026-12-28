@@ -216,6 +216,72 @@ example:
 
 it exits with the number of failed checks, so 0 means everything goes through Tor
 
+### riseup script
+these scripts turn the Riseup VPN on and off and check that nothing leaks and that Riseup can still be trusted; they
+are meant for a Debian based workstation with a graphical session, not for a server. the client packaged in Debian and
+Kali (0.25.8) carries a certificate authority that expired in 2024 and can't connect by itself: these scripts give it
+the current one
+
+#### va.riseup.setup.sh
+this script installs `riseup-vpn` and the tools needed by the other scripts, then downloads the Riseup certificate
+authority to `/usr/local/share/va.riseup/ca.crt`, only if its SHA256 fingerprint is the one written in the script. on
+the Ubuntu releases that don't have the package it adds the `ppa:leapcodes/riseup-vpn` repository
+
+usage:
+
+    va.riseup.setup.sh [ripristina]
+
+`ripristina` removes the certificate and the PPA, if the script added it; the packages stay installed
+
+example:
+
+    sudo va.riseup.setup.sh
+
+#### va.riseup.start.sh
+this script launches the client, keeps the current certificate in place as long as the client runs and waits up to 120
+seconds for the tunnel; the power button in the client window must be pressed by hand. run it as your own user, not as
+root. it refuses to start when another VPN or the `va.tor.start.sh` firewall is on
+
+usage:
+
+    va.riseup.start.sh [forza]
+
+when there are SSH sessions the script refuses to start, because they could be cut; `forza` starts it anyway
+
+example:
+
+    va.riseup.start.sh
+
+#### va.riseup.stop.sh
+this script closes the client, the tunnel and the client firewall, and checks that they are really gone; run it as the
+same user of the start. from that moment programs go out with the real IP address again, even the ones left open
+
+usage:
+
+    va.riseup.stop.sh
+
+example:
+
+    va.riseup.stop.sh
+
+it exits with the number of things still on
+
+#### va.riseup.test.sh
+this script checks the client and the tunnel, runs `va.vpn.check.sh` (full tunnel, DNS, IPv6, public IP address), checks
+that the client kill switch is on and tries to go out from the network card, bypassing the tunnel; then it checks the
+Riseup warrant canary with `va.vpn.riseup.canary.check.sh`, even when the VPN is off
+
+usage:
+
+    va.riseup.test.sh
+
+example:
+
+    va.riseup.test.sh
+
+as root, `va.vpn.check.sh` also comments out the nameservers outside the tunnel. it exits with the number of failed
+checks, 0 when everything is fine
+
 ### wget script
 these are script designed to make it easier to use wget in common tasks
 

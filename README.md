@@ -151,6 +151,71 @@ example:
 
 it exits 0 when the canary is fine, 1 when it is late, 2 when the signature is missing or not valid
 
+### tor script
+these scripts route all the traffic of a machine through Tor (transparent proxy) and check that nothing leaks; they are
+meant for a Debian based workstation or virtual machine, not for a server: while the proxy is on, the LAN is not
+reachable and incoming connections, SSH included, are cut. they only cover the traffic of the machine itself, not the
+one forwarded for containers or other hosts
+
+#### va.tor.setup.sh
+this script installs Tor and the tools needed by the other scripts, writes the transparent proxy ports (TransPort 9040,
+DNSPort 5353) in a marked block of `/etc/tor/torrc`, verifies the configuration and restarts the daemon; it does not
+touch the firewall. a copy of the file goes to `/var/backups/torrc.va.tor`; if the ports are already set by hand
+it stops without changing anything
+
+usage:
+
+    va.tor.setup.sh [ripristina]
+
+`ripristina` removes the block from `torrc`, the packages stay installed
+
+example:
+
+    sudo va.tor.setup.sh
+
+#### va.tor.start.sh
+this script starts Tor, waits for it to be connected, turns IPv6 off and loads the firewall rules: only the Tor daemon
+can go out, DNS and TCP are redirected to Tor, everything else is logged with the prefix `FUORI-TOR: ` and rejected.
+the rules live in their own `VA_TOR` chains, so the existing ones are not touched; they are lost at reboot. if any step
+fails everything is rolled back
+
+usage:
+
+    va.tor.start.sh [forza]
+
+when there are incoming SSH sessions the script refuses to start, because they would be cut; `forza` starts it anyway
+
+example:
+
+    sudo va.tor.start.sh
+
+#### va.tor.stop.sh
+this script removes the `VA_TOR` chains, puts IPv6 back as it was and stops Tor, but only if it was started by
+`va.tor.start.sh`; from that moment programs go out with the real IP address again, even the ones left open
+
+usage:
+
+    va.tor.stop.sh
+
+example:
+
+    sudo va.tor.stop.sh
+
+#### va.tor.test.sh
+this script runs eight checks: the daemon, the exit through the SOCKS proxy, IPv4 without proxy, IPv6, DNS, UDP, open
+connections of programs other than Tor, and the firewall rules; without root it cannot see the firewall and the
+processes of the other users
+
+usage:
+
+    va.tor.test.sh
+
+example:
+
+    sudo va.tor.test.sh
+
+it exits with the number of failed checks, so 0 means everything goes through Tor
+
 ### wget script
 these are script designed to make it easier to use wget in common tasks
 
